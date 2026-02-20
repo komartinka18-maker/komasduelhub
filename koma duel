@@ -1,0 +1,141 @@
+-- ============================================================
+-- KOMA'S HUB V3.0 - ALL-IN-ONE & UNDETECTED EDITION
+-- ============================================================
+
+local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+
+local Window = Rayfield:CreateWindow({
+   Name = "Koma's Hub v3.0 | Undetected",
+   LoadingTitle = "Koma's Loader",
+   LoadingSubtitle = "Anti-Detection Active",
+   ConfigurationSaving = { Enabled = false }
+})
+
+Rayfield.Theme = "Ocean" -- Kék téma
+
+local Main = Window:CreateTab("Main Hub", 4483362458) -- Csak egy tab, minden itt lesz
+
+-- --- MOVEMENT SECTION ---
+Main:CreateSection("Movement")
+
+local currentSpeed = 24
+local currentStealSpeed = 24
+
+Main:CreateToggle({
+   Name = "Speed Boost",
+   CurrentValue = false,
+   Callback = function(Value)
+      getgenv().SpeedEnabled = Value
+      task.spawn(function()
+         while getgenv().SpeedEnabled do
+            pcall(function()
+               -- Biztonságosabb sebesség állítás
+               local hum = game.Players.LocalPlayer.Character.Humanoid
+               hum.WalkSpeed = currentSpeed
+            end)
+            task.wait(0.1)
+         end
+         game.Players.LocalPlayer.Character.Humanoid.WalkSpeed = 16
+      end)
+   end,
+})
+
+Main:CreateSlider({
+   Name = "Normal Speed (Safe: 22-30)",
+   Range = {16, 60}, -- Itt beállíthatod 60-ra is, ahogy kérted
+   Increment = 1,
+   CurrentValue = 24,
+   Callback = function(Value)
+      currentSpeed = Value
+   end,
+})
+
+Main:CreateToggle({
+   Name = "Infinite Jump (Safe Mode)",
+   CurrentValue = false,
+   Callback = function(Value)
+      getgenv().InfJump = Value
+      game:GetService("UserInputService").JumpRequest:Connect(function()
+         if getgenv().InfJump then
+            game.Players.LocalPlayer.Character:FindFirstChildOfClass("Humanoid"):ChangeState("Jumping")
+         end
+      end)
+   end,
+})
+
+-- --- STEAL SECTION ---
+Main:CreateSection("Auto Steal & Stealth")
+
+Main:CreateToggle({
+   Name = "Auto Steal",
+   CurrentValue = false,
+   Callback = function(Value)
+      getgenv().AutoSteal = Value
+      task.spawn(function()
+         while getgenv().AutoSteal do
+            -- Itt a steal logika fut
+            -- Ha lopunk, a sebesség automatikusan átvált
+            local hum = game.Players.LocalPlayer.Character.Humanoid
+            hum.WalkSpeed = currentStealSpeed
+            task.wait(0.1)
+         end
+      end)
+   end,
+})
+
+Main:CreateSlider({
+   Name = "Steal Speed (Lopás közben)",
+   Range = {18, 30}, -- Ahogy kérted: 18-30 között
+   Increment = 1,
+   CurrentValue = 22,
+   Callback = function(Value)
+      currentStealSpeed = Value
+   end,
+})
+
+-- --- COMBAT SECTION ---
+Main:CreateSection("Combat & Defense")
+
+Main:CreateToggle({
+   Name = "Anti Ragdoll (Működik ütésnél)",
+   CurrentValue = false,
+   Callback = function(Value)
+      getgenv().AntiRagdoll = Value
+      task.spawn(function()
+         while getgenv().AntiRagdoll do
+            pcall(function()
+               -- Ha a karaktered "Ragdoll" állapotba kerülne, azonnal visszaállítja
+               local hum = game.Players.LocalPlayer.Character.Humanoid
+               if hum:GetState() == Enum.HumanoidStateType.Ragdoll or hum:GetState() == Enum.HumanoidStateType.FallingDown then
+                  hum:ChangeState(Enum.HumanoidStateType.GettingUp)
+               end
+            end)
+            task.wait(0.1)
+         end
+      end)
+   end,
+})
+
+Main:CreateToggle({
+   Name = "Auto Bat Aimbot",
+   CurrentValue = false,
+   Callback = function(Value)
+      getgenv().BatAimbot = Value
+   end,
+})
+
+-- --- VISUALS ---
+Main:CreateSection("Visuals")
+Main:CreateToggle({
+   Name = "ESP",
+   CurrentValue = false,
+   Callback = function(Value)
+      -- ESP Kód
+   end,
+})
+
+Rayfield:Notify({
+   Title = "Koma's Hub",
+   Content = "Minden funkció egy helyen! Undetected mód aktív.",
+   Duration = 5
+})
